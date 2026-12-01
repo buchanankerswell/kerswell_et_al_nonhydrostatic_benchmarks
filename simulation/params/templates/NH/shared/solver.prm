@@ -18,4 +18,10 @@ subsection Discretization
   set Use locally conservative discretization      = true
   set Use discontinuous composition discretization = true
   set Use discontinuous temperature discretization = true
+
+  subsection Stabilization parameters
+    set Global composition maximum = 1, 1e100, 1e100, 1
+    set Global composition minimum = 0, 0, -1e100, 0
+    set Use limiter for discontinuous composition solution = true, false, false, false
+  end
 end
