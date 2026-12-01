@@ -4,6 +4,7 @@ subsection Material model
   subsection NH kinetics
     subsection Reaction chain
       set Kinetic models = Interface controlled growth
+      set Tolerance in reaction progress = 1e20
 
       subsection Interface controlled growth
         set Kinetic prefactors    = {z-kin}

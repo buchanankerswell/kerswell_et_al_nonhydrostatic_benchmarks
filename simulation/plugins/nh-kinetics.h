@@ -59,9 +59,6 @@ namespace aspect
         void
         evaluate(const MaterialModel::MaterialModelInputs<dim> &in, MaterialModel::MaterialModelOutputs<dim> &out) const override;
 
-        void
-        clamp_reaction_progress_fields(MaterialModel::MaterialModelInputs<dim> &in) const override;
-
         static void
         declare_parameters(ParameterHandler &prm);
 

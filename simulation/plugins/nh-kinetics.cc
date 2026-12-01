@@ -401,27 +401,6 @@ namespace aspect
 
     template <int dim>
     void
-    NHKinetics<dim>::clamp_reaction_progress_fields(MaterialModel::MaterialModelInputs<dim> &in) const
-    {
-      const unsigned int n_reactions = reaction_chain.n_reactions();
-
-      for (unsigned int q = 0; q < in.n_evaluation_points(); ++q)
-        {
-          std::vector<double> reaction_progress_values(n_reactions);
-          for (unsigned int r = 0; r < n_reactions; ++r)
-            reaction_progress_values[r] = in.composition[q][reaction_field_indices[r]];
-
-          const std::vector<double> reaction_progress_clamped = reaction_chain.clamp_cumulative_progress(reaction_progress_values);
-
-          for (unsigned int r = 0; r < n_reactions; ++r)
-            in.composition[q][reaction_field_indices[r]] = reaction_progress_clamped[r];
-        }
-    }
-
-
-
-    template <int dim>
-    void
     NHKinetics<dim>::declare_parameters(ParameterHandler &prm)
     {
       prm.enter_subsection("Material model");
