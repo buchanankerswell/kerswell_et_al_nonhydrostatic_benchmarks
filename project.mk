@@ -130,7 +130,6 @@ ID_S37 := NH_Sink_DynpOn_DampNone_Block400_Z1.4e+04_Res6
 ID_S38 := NH_Sink_DynpOff_DampNone_Block400_Z1.4e+04_Res6
 ID_S39 := NH_Sink_DynpOn_DampRel3.156e11_Block400_Z1.4e+04_Res6
 
-# Batch E: bulk-without-feedback twins (DynpOff + bulk).
 ID_S40 := NH_Sink_DynpOff_DampBimpl1e19_Block400_Z4.44e-04_Res6
 ID_S41 := NH_Sink_DynpOff_DampBexpl1e19_Block400_Z4.44e-04_Res6
 
