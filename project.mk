@@ -132,6 +132,14 @@ ID_S39 := NH_Sink_DynpOn_DampRel3.156e11_Block400_Z1.4e+04_Res6
 
 ID_S40 := NH_Sink_DynpOff_DampBimpl1e19_Block400_Z4.44e-04_Res6
 ID_S41 := NH_Sink_DynpOff_DampBexpl1e19_Block400_Z4.44e-04_Res6
+ID_S42 := NH_Sink_DynpOn_DampNone_Block400_Z4.44e-04_Res6_Lim0.02
+ID_S43 := NH_Sink_DynpOn_DampNone_Block400_Z4.44e-04_Res6_Lim0.005
+ID_S44 := NH_Sink_DynpOn_DampNone_Block400_Z4.44e-04_Res6_Iter3
+ID_S45 := NH_Sink_DynpOff_DampNone_Block400_Z4.44e-04_Res6_Iter3
+ID_S46 := NH_Sink_DynpDens_DampNone_Block400_Z4.44e-04_Res6_Iter3
+ID_S47 := NH_Sink_DynpOn_DampRel3.156e11_Block400_Z4.44e-04_Res6_Iter3
+ID_S48 := NH_Sink_DynpOn_DampBimpl1e19_Block400_Z4.44e-04_Res6_Iter3
+ID_S49 := NH_Sink_DynpOn_DampBexpl1e19_Block400_Z4.44e-04_Res6_Iter3
 
 # Visualization scope (can edit)
 VIS_ALL            := false
@@ -148,7 +156,8 @@ VIS_IDS_SINK_SUITE := $(ID_S1) $(ID_S2) $(ID_S3) $(ID_S4) $(ID_S5) $(ID_S6) $(ID
   $(ID_S15) $(ID_S16) $(ID_S17) $(ID_S18) \
   $(ID_S19) $(ID_S20) $(ID_S21) $(ID_S22) $(ID_S23) $(ID_S24) \
   $(ID_S25) $(ID_S26) $(ID_S27) $(ID_S28) $(ID_S29) $(ID_S30) $(ID_S31) $(ID_S32) $(ID_S33) \
-  $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39) $(ID_S40) $(ID_S41)
+  $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39) $(ID_S40) $(ID_S41) \
+  $(ID_S42) $(ID_S43) $(ID_S44) $(ID_S45) $(ID_S46) $(ID_S47) $(ID_S48) $(ID_S49)
 
 # Recursive (=): expands after local.mk registers UIDS_*/Z_MID above.
 VIS_MODELS_SINK_SUITE = $(if $(filter $(VIS_ON),$(VIS_ALL_SINK_SUITE)),$(notdir $(RESULTS_SINK_SUITE)),$(VIS_IDS_SINK_SUITE))
@@ -272,15 +281,17 @@ CONDA_PYTHON := $(shell conda run -n $(CONDA_ENV) which python 2>/dev/null || ec
 # --------------------------------------------------
 # UIDs name the benchmark and what varies. Box:
 # NH_Box_Dynp{d}_Damp{kind+val}_Z{z}_Res{r}[_CFL{c}]. Sink inserts _Block{b}
-# after damping. DampNone has no value. The _CFL part is only present when
-# the run uses a timestep different from the suite default. End times and
-# default steps are suite constants, so they stay out of UIDs.
+# after damping and appends _Lim{l} (reaction progress cap per step) and
+# _Iter{n} (iterated Advection and Stokes, n max iterations). DampNone has
+# no value. The _Lim, _Iter and _CFL parts are only present when the run
+# differs from the suite default. End times and default steps are suite
+# constants, so they stay out of UIDs.
 define MAKE_UID_BOX
   NH_Box_Dynp$(if $(filter 1,$(1)),On,$(if $(filter dens,$(1)),Dens,Off))_Damp$(if $(filter none,$(2)),None,$(2)$(3))_Z$(4)_Res$(5)$(if $(6),_CFL$(6))
 endef
 
 define MAKE_UID_SINK
-  NH_Sink_Dynp$(if $(filter 1,$(1)),On,$(if $(filter dens,$(1)),Dens,Off))_Damp$(if $(filter none,$(2)),None,$(2)$(3))_Block$(4)_Z$(5)_Res$(6)$(if $(7),_CFL$(7))
+  NH_Sink_Dynp$(if $(filter 1,$(1)),On,$(if $(filter dens,$(1)),Dens,Off))_Damp$(if $(filter none,$(2)),None,$(2)$(3))_Block$(4)_Z$(5)_Res$(6)$(if $(8),_Lim$(8))$(if $(9),_Iter$(9))$(if $(7),_CFL$(7))
 endef
 
 define REGISTER_NH_BOX
@@ -297,7 +308,7 @@ define REGISTER_NH_BOX
 endef
 
 define REGISTER_NH_SINK
-  $(eval _uid := $(strip $(call MAKE_UID_SINK,$(2),$(3),$(4),$(5),$(6),$(7),$(8))))
+  $(eval _uid := $(strip $(call MAKE_UID_SINK,$(2),$(3),$(4),$(5),$(6),$(7),$(8),$(9),$(10))))
   $(1)                       += $(_uid)
   PARAM_suite_$(_uid)    := sink
   PARAM_dynp_$(_uid)     := $(2)
@@ -307,6 +318,8 @@ define REGISTER_NH_SINK
   PARAM_z_$(_uid)        := $(6)
   PARAM_res_$(_uid)      := $(7)
   PARAM_cfl_$(_uid)      := $(if $(8),$(8),$(CFL_SINK))
+  PARAM_lim_$(_uid)      := $(9)
+  PARAM_iter_$(_uid)     := $(10)
   PARAM_points_$(_uid)   := $(POINTS_SINK)
 endef
 
@@ -318,7 +331,8 @@ define GENERATE_NH_PRM
 	  "surface-temperature=$(SURFACE_TEMPERATURE)" \
 	  "surface-pressure=$(SURFACE_PRESSURE)" \
 	  "solver-tolerance=$(SOLVER_TOLERANCE)" \
-	  "max-solver-iter=$(MAX_SOLVER_ITER)" \
+	  "nonlinear-scheme=$(if $(PARAM_iter_$(2)),iterated Advection and Stokes,single Advection, single Stokes)" \
+	  "max-solver-iter=$(if $(PARAM_iter_$(2)),$(PARAM_iter_$(2)),$(MAX_SOLVER_ITER))" \
 	  "max-solver-tstep=$(MAX_SOLVER_TSTEP)" \
 	  "cfl=$(PARAM_cfl_$(2))" \
 	  "gravity=$(GRAVITY)" \
@@ -342,6 +356,7 @@ define GENERATE_NH_PRM
 	  "eta-max=$(ETA_MAX)" \
 	  "eta-gibbs=$(ETA_GIBBS)" \
 	  "relax-time=$(if $(filter Rel,$(PARAM_dampkind_$(2))),$(PARAM_dampval_$(2)),0.0)" \
+	  "reaction-limit=$(if $(PARAM_lim_$(2)),$(PARAM_lim_$(2)),0.0)" \
 	  "explicit-zeta=$(if $(filter Bexpl,$(PARAM_dampkind_$(2))),$(PARAM_dampval_$(2)),0.0)" \
 	  "max-cap=$(if $(filter Cap,$(PARAM_dampkind_$(2))),$(PARAM_dampval_$(2)),0.0)" \
 	  "block-excess=$(if $(filter sink,$(PARAM_suite_$(2))),$(PARAM_block_$(2)).0,0.0)" \

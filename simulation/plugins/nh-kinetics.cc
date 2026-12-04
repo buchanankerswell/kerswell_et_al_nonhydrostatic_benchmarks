@@ -381,15 +381,7 @@ namespace aspect
                   reaction_rate_out->reaction_rates[q][reaction_field_indices[r]] =
                     reaction_chain.net_forward_reaction_rate(T, P_mech, gibbs_driving, reaction_progress_clamped[r], r);
 
-                  // Rate-limit the reaction: bound the progress integrated over
-                  // one advection step to max_reaction_progress_per_step with a
-                  // smooth cap R / (1 + |R|*dt/DXmax). When |R|*dt << DXmax the
-                  // rate is untouched; when the step would integrate a large
-                  // increment (exactly when the feedback loop has fuel), the
-                  // rate and its pressure sensitivity are scaled down. This
-                  // bounds the gamma*Xdot divergence source without touching
-                  // the momentum equation, and needs no tuning to the pressure
-                  // signal: the fixed increment cap is inherently self-adjusting.
+                  // Smooth per-step cap R / (1 + |R|*dt/DXmax); inactive when the step integrates little progress.
                   if (max_reaction_progress_per_step > 0.0)
                     {
                       const double dt = this->get_timestep();

@@ -35,6 +35,7 @@ subsection Material model
     set Gravity magnitude            = {gravity}
 
     set Relaxation time for dynamic pressure  = {relax-time}
+    set Maximum reaction progress per step    = {reaction-limit}
     set Explicit bulk viscosity               = {explicit-zeta}
     set Maximum dynamic pressure correction   = {max-cap}
   end
