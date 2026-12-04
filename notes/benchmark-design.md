@@ -50,7 +50,7 @@ with longitudinal viscosity $M = \frac{4}{3}\eta + \zeta$, shows that instabilit
 
 ## ASPECT demos worth using
 
-The ASPECT source at `/Users/Shared/workspace/aspect` sits on branch `agent/bulk-viscosity-chain`. The built install `/opt/aspect/v3.2.0-pre-bulk-viscosity-chain` points its include path to `/Users/Shared/workspace/aspect/include`; rebuild the binary in `/opt/aspect/v3.2.0-pre-bulk-viscosity-chain` (and on Barkla2) before running the updated `Bimpl` and `Bexpl` models.
+The ASPECT source at `/Users/Shared/workspace/aspect` sits on branch `agent/bulk-viscosity-minimal-test` (`b5c9146cf`). The built install `/opt/aspect/v3.2.0-pre-bulk-viscosity-minimal-test-b5c9146cf` (binary `aspect-release` at its top level) is the supported build for the suite; rebuild the plugin (`simulation/plugins/build/libnh-kinetics.release.so`) against it before running models. First data on this build (2026-12-04, S1/S2/S25/S7/S3): S25 reproduces S2, S7 damps below S2 with no mean offset, S3 exceeds S1 — see `notes/feedback-formulation.md` (Fresh verification).
 
 Reduced, analytic cases that isolate the mechanism:
 

@@ -300,6 +300,8 @@ $$
 
 Two items confirmed **not** to be bugs: `Bimpl`'s sign and $\frac{4}{3}\eta + \zeta$ longitudinal viscosity factor in `StokesBulkViscosityTerm` are exact (`StokesIncompressibleTerms` supplies $+2\eta\dot{\epsilon}:\dot{\epsilon}$ and `StokesCompressibleStrainRateViscosityTerm` supplies $-\frac{2}{3}\eta(\nabla\cdot\vec{v},\nabla\cdot\vec{u})$), and all reaction prefactors $Z$ and relaxation times $\tau_p$ use consistent SI seconds (`nh-kinetics.cc:360-361,378-379`).
 
+All six items above are implemented on `aspect` branch `agent/bulk-viscosity-minimal-test` (`b5c9146cf`; binary `/opt/aspect/v3.2.0-pre-bulk-viscosity-minimal-test-b5c9146cf`): the `StokesBulkViscosityTerm` + `rhs_div_u` momentum assembly, the `StokesPreconditioner` / compressible / Newton support, and the `BulkViscosityOutputs` / `AdditionalMaterialOutputsStokesRHS` averaging. The benchmark plugin on `agent/feedback-solutions` carries the matching `nh-kinetics.cc` side (startup adiabat guard, $P_\mathrm{mech}$, `rhs_div_u`, zero-initialized `relaxed_pressure`) plus the `reaction-chain-core` validation split (`clamp` silently for ARKODE trials, `validate_cumulative_progress(raw)` only when `reaction_rate_out == nullptr`). The cookbook `mtz-kinetics.cc` on the same ASPECT branch intentionally lacks the benchmark-only machinery (`relaxed_pressure`, `Cap`, `Bexpl`, block excess, ambient subtraction): the only synced lines are the clamp/validate split.
+
 ## Resolution of the $\sim 100\;\mathrm{MPa}$ relaxed-pressure offset
 
 In `simulation/results/relaxed-mean-check.csv`, all seven completed `Rel` runs ($\tau_p$ spanning four orders of magnitude from $10\;\mathrm{yr}$ to $100\;\mathrm{kyr}$) report a final mean `nonadiabatic_pressure` (`p - adiabatic_pressure + 588.6 MPa`) along the 410 slice of $-133.6$ to $-137.8\;\mathrm{MPa}$, compared with $-37.0\;\mathrm{MPa}$ for `DynpOff` (`S2`), $-57.4\;\mathrm{MPa}$ for `DynpOn_DampNone` (`S1`), and $-42.1, -46.8, -49.9\;\mathrm{MPa}$ for `Cap1e8`, `Cap2e8`, `Cap4e8`.
@@ -320,6 +322,25 @@ The entire $-100.7\;\mathrm{MPa}$ discrepancy in reported `nonadiabatic_pressure
 - Once $t \gg \tau_p$, $P_\mathrm{rel}$ relaxes to $P$, the extra density compression disappears, and $P$ converges to the true settled pressure ($13\,757.0\;\mathrm{MPa}$). Because `ComputeProfile` never recomputes `pressures[i]` after startup, its cached `adiabatic_pressure` remains permanently $+100.7\;\mathrm{MPa}$ too high, shifting $P - \bar{P}_\mathrm{adiab}$ by $-100.7\;\mathrm{MPa}$ in every `Rel` run independent of $\tau_p$.
 
 Guarding `dynamic_pressure = 0.0` while `!this->get_adiabatic_conditions().is_initialized()` in `nh-kinetics.cc` ensures that every run integrates the exact same uncorrupted 1D reference adiabat $\bar{P}_\mathrm{adiab}(z)$, and referencing postprocessed dynamic pressure against that common uncorrupted reference adiabat removes the artificial offset across all existing runs.
+
+## Fresh verification (2026-12-04, minimal-test `b5c9146cf`)
+
+Five Res6 sink runs with the fixed stack (repointed `aspect` symlink, rebuilt plugin, `Tolerance in reaction progress = 1e20`) completed cleanly, 21 outputs each, ~19 min per run. Scoped postprocess (`extract_timeseries`, `summarize_pressure_history`, `extract_lateral_pressure`, `check_relaxed_mean`) gives:
+
+| Run | Largest $\hat{P}$ range ($\mathrm{MPa}$) | Peak lateral p2p ($\mathrm{MPa}$) | Peak short-wavelength ($\mathrm{MPa}$) | Final mean ($\mathrm{MPa}$) |
+| :-- | --: | --: | --: | --: |
+| `DynpOn_DampNone` (S1) | $1888.9$ @ $0.76\;\mathrm{Ma}$ | $1476.7$ | $125.5$ | $-33.3$ |
+| `DynpOff_DampNone` (S2) | $392.7$ | $158.8$ | $0.39$ | $-36.2$ |
+| `DynpDens_DampNone` (S25) | $392.2$ | $158.3$ | $0.38$ | $-36.3$ |
+| `DynpOn_DampRel3.156e11` (S7) | $351.4$ | $136.9$ | $0.28$ | $-36.1$ |
+| `DynpOn_DampBimpl1e19` (S3) | $1908.2$ | $1521.6$ | $131.3$ | $-31.6$ |
+
+Measured timesteps in S1 (`statistics`): first steps $\sim 6.5\text{--}8.0\;\mathrm{kyr}$, mean $\sim 9.2\;\mathrm{kyr}$, cap $25\;\mathrm{kyr}$ — confirming the $a = M\bar{\beta}/\Delta t \approx 0.025\text{--}0.036$ estimate used above. All five runs converge to the identical settled Stokes pressure $P = 13\,757.100\;\mathrm{MPa}$ at probe 0 ($(500\;\mathrm{km}, 635.8\;\mathrm{km})$, $t = 5.0\;\mathrm{Ma}$): the loop is a transient discrete artifact, not a steady-state shift.
+
+1. **Kinetic feedback isolated (S25).** `DynpDens` ($a > 0$, $b = 0$) reproduces the no-feedback reference S2 to within $0.5\;\mathrm{MPa}$ ($-0.001$ relative error) while `DynpOn` ($a > 0$, $b > 0$) oscillates at $1477\;\mathrm{MPa}$. The equation-of-state compressibility lag alone is stable; the Gibbs term $b = M\gamma\kappa$ is the necessary driver.
+2. **Relaxed-pressure offset closed (S7).** With the startup adiabat guard and zero-initialized `relaxed_pressure`, the `Rel` final mean ($-36.1\;\mathrm{MPa}$) agrees with S2 ($-36.2\;\mathrm{MPa}$) to $0.1\;\mathrm{MPa}$ — the pre-fix $-100.7\;\mathrm{MPa}$ gap is gone. The $t = 0$ means still differ ($116.4$ versus $93.8\;\mathrm{MPa}$) because `Rel` reads the zero-initialized field at step 0 while the others read instantaneous $P_\mathrm{mech} - P_\mathrm{ref}$; finals converge, so this is definitional, not a bias. `S7` short-wavelength amplitude ($0.28\;\mathrm{MPa}$) sits slightly *below* S2 ($0.39\;\mathrm{MPa}$).
+3. **Bulk viscosity rejected as damping (S3).** On the consistent build (preconditioner, Newton, $P_\mathrm{mech}$ all active), `Bimpl1e19` still exceeds S1 on every metric (range $1908$ versus $1889\;\mathrm{MPa}$, p2p $1522$ versus $1477\;\mathrm{MPa}$, short-wave $131$ versus $126\;\mathrm{MPa}$). The $M = \frac{4}{3}\eta + \zeta$ gain scaling holds; it is not a solver artifact.
+4. **No `Bexpl` cover.** The `rhs_div_u` momentum fix has no run in this set (the pre-fix `rhs_p` step-1 crash cited above is stale and must not be quoted as current behaviour). Rerunning `Bexpl1e19` (S5) is the next required test.
 
 ## Why relaxation and decoupling work
 

@@ -223,8 +223,10 @@ namespace aspect
           for (unsigned int r = 0; r < n_reactions; ++r)
             reaction_progress_values[r] = in.composition[q][reaction_field_indices[r]];
 
-          // Ensure physical range [0, 1] and monotonicity xi[i] <= xi[i-1]
+          // Bound progress to [0, 1] before computing rates; validate() checks the raw values below.
           const std::vector<double> reaction_progress_clamped = reaction_chain.clamp_cumulative_progress(reaction_progress_values);
+          if (reaction_rate_out == nullptr)
+            reaction_chain.validate_cumulative_progress(reaction_progress_values);
 
           // Storage for all phases
           std::vector<double> densities(n_phases, 0.0);
