@@ -56,9 +56,7 @@ $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,1,none,0,400,$(Z_HI),6))
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,none,0,400,$(Z_HI),6))
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,1,Rel,3.156e11,400,$(Z_HI),6))
 
-# Batch E: bulk-without-feedback twins (DynpOff + bulk at Res6, suite CFL).
-# With dynamic pressure out of both density and Gibbs energy, the kinetic
-# loop is open, so these test bulk viscosity alone.
+# Batch E: bulk-without-feedback twins (DynpOff + bulk).
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,Bimpl,1e19,400,$(Z_MID),6))
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,Bexpl,1e19,400,$(Z_MID),6))
 
