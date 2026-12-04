@@ -122,6 +122,9 @@ namespace aspect
         // Upper limit on the driving pressure. Units: Pa. Zero or negative disables it.
         double max_dynamic_pressure_correction;
 
+        // Maximum reaction progress integrated over one advection step.
+        // Units: none. Zero or negative disables it.
+
         // Extra density where the block field is 1. Units: kg/m^3.
         // Zero disables it.
         double block_density_excess;

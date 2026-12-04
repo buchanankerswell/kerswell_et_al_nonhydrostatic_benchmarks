@@ -380,6 +380,25 @@ namespace aspect
 
                   reaction_rate_out->reaction_rates[q][reaction_field_indices[r]] =
                     reaction_chain.net_forward_reaction_rate(T, P_mech, gibbs_driving, reaction_progress_clamped[r], r);
+
+                  // Rate-limit the reaction: bound the progress integrated over
+                  // one advection step to max_reaction_progress_per_step with a
+                  // smooth cap R / (1 + |R|*dt/DXmax). When |R|*dt << DXmax the
+                  // rate is untouched; when the step would integrate a large
+                  // increment (exactly when the feedback loop has fuel), the
+                  // rate and its pressure sensitivity are scaled down. This
+                  // bounds the gamma*Xdot divergence source without touching
+                  // the momentum equation, and needs no tuning to the pressure
+                  // signal: the fixed increment cap is inherently self-adjusting.
+                  if (max_reaction_progress_per_step > 0.0)
+                    {
+                      const double dt = this->get_timestep();
+                      if (dt > 0.0)
+                        {
+                          double &rate = reaction_rate_out->reaction_rates[q][reaction_field_indices[r]];
+                          rate /= (1.0 + std::fabs(rate) * dt / max_reaction_progress_per_step);
+                        }
+                    }
                 }
             }
 
@@ -461,6 +480,10 @@ namespace aspect
                             "0.0",
                             Patterns::Double(0.),
                             "Upper limit on the driving pressure. Units: Pa. Zero or negative disables it.");
+          prm.declare_entry("Maximum reaction progress per step",
+                            "0.0",
+                            Patterns::Double(0.),
+                            "Upper limit on the reaction progress integrated over one advection step. Units: none. Zero or negative disables it.");
           prm.declare_entry("Block density excess",
                             "0.0",
                             Patterns::Double(),
@@ -533,6 +556,7 @@ namespace aspect
           relaxation_time_dynamic_pressure            = prm.get_double("Relaxation time for dynamic pressure");
           bulk_viscosity_explicit                     = prm.get_double("Explicit bulk viscosity");
           max_dynamic_pressure_correction             = prm.get_double("Maximum dynamic pressure correction");
+          max_reaction_progress_per_step              = prm.get_double("Maximum reaction progress per step");
           block_density_excess                        = prm.get_double("Block density excess");
           use_ambient_reference_column                = prm.get_bool("Use ambient reference column");
           ambient_block_top_y                         = prm.get_double("Ambient block top y");
