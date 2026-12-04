@@ -56,7 +56,13 @@ $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,1,none,0,400,$(Z_HI),6))
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,none,0,400,$(Z_HI),6))
 $(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,1,Rel,3.156e11,400,$(Z_HI),6))
 
-$(foreach id,$(ID_S1) $(ID_S2) $(ID_S3) $(ID_S4) $(ID_S5) $(ID_S6) $(ID_S7) $(ID_S8) $(ID_SCFL10) $(ID_S9) $(ID_S10) $(ID_S11) $(ID_S12) $(ID_S13) $(ID_S14) $(ID_S15) $(ID_S16) $(ID_S17) $(ID_S18) $(ID_S19) $(ID_S20) $(ID_S21) $(ID_S22) $(ID_S23) $(ID_S24) $(ID_S25) $(ID_S26) $(ID_S27) $(ID_S28) $(ID_S29) $(ID_S30) $(ID_S31) $(ID_S32) $(ID_S33) $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39),$(if $(filter $(id),$(UIDS_SINK_SUITE)),,$(error !! UID $(id) not registered in UIDS_SINK_SUITE)))
+# Batch E: bulk-without-feedback twins (DynpOff + bulk at Res6, suite CFL).
+# With dynamic pressure out of both density and Gibbs energy, the kinetic
+# loop is open, so these test bulk viscosity alone.
+$(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,Bimpl,1e19,400,$(Z_MID),6))
+$(eval $(call REGISTER_NH_SINK,UIDS_SINK_SUITE,0,Bexpl,1e19,400,$(Z_MID),6))
+
+$(foreach id,$(ID_S1) $(ID_S2) $(ID_S3) $(ID_S4) $(ID_S5) $(ID_S6) $(ID_S7) $(ID_S8) $(ID_SCFL10) $(ID_S9) $(ID_S10) $(ID_S11) $(ID_S12) $(ID_S13) $(ID_S14) $(ID_S15) $(ID_S16) $(ID_S17) $(ID_S18) $(ID_S19) $(ID_S20) $(ID_S21) $(ID_S22) $(ID_S23) $(ID_S24) $(ID_S25) $(ID_S26) $(ID_S27) $(ID_S28) $(ID_S29) $(ID_S30) $(ID_S31) $(ID_S32) $(ID_S33) $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39) $(ID_S40) $(ID_S41),$(if $(filter $(id),$(UIDS_SINK_SUITE)),,$(error !! UID $(id) not registered in UIDS_SINK_SUITE)))
 
 ASPECT_DATA      := $(SIMULATION)/data
 ASPECT_TEMPLATES := $(SIMULATION)/params/templates

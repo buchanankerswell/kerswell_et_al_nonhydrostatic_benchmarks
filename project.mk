@@ -130,6 +130,15 @@ ID_S37 := NH_Sink_DynpOn_DampNone_Block400_Z1.4e+04_Res6
 ID_S38 := NH_Sink_DynpOff_DampNone_Block400_Z1.4e+04_Res6
 ID_S39 := NH_Sink_DynpOn_DampRel3.156e11_Block400_Z1.4e+04_Res6
 
+# Batch E: bulk-without-feedback twins (DynpOff + bulk). With dynamic
+# pressure removed from both density and Gibbs energy (a = 0, b = 0),
+# the kinetic feedback loop is open: any remaining oscillation would be
+# caused by bulk viscosity itself rather than by the pressure-reaction
+# coupling. Mirrors the melt-model stability argument (Gamma from the
+# reference adiabat, no projected-density lag).
+ID_S40 := NH_Sink_DynpOff_DampBimpl1e19_Block400_Z4.44e-04_Res6
+ID_S41 := NH_Sink_DynpOff_DampBexpl1e19_Block400_Z4.44e-04_Res6
+
 # Visualization scope (can edit)
 VIS_ALL            := false
 VIS_ALL_SINK_SUITE := $(VIS_ALL)
@@ -145,7 +154,7 @@ VIS_IDS_SINK_SUITE := $(ID_S1) $(ID_S2) $(ID_S3) $(ID_S4) $(ID_S5) $(ID_S6) $(ID
   $(ID_S15) $(ID_S16) $(ID_S17) $(ID_S18) \
   $(ID_S19) $(ID_S20) $(ID_S21) $(ID_S22) $(ID_S23) $(ID_S24) \
   $(ID_S25) $(ID_S26) $(ID_S27) $(ID_S28) $(ID_S29) $(ID_S30) $(ID_S31) $(ID_S32) $(ID_S33) \
-  $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39)
+  $(ID_S34) $(ID_S35) $(ID_S36) $(ID_S37) $(ID_S38) $(ID_S39) $(ID_S40) $(ID_S41)
 
 # Recursive (=): expands after local.mk registers UIDS_*/Z_MID above.
 VIS_MODELS_SINK_SUITE = $(if $(filter $(VIS_ON),$(VIS_ALL_SINK_SUITE)),$(notdir $(RESULTS_SINK_SUITE)),$(VIS_IDS_SINK_SUITE))
