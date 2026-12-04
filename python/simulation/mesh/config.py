@@ -196,6 +196,8 @@ DAMP_COLORS = {
     "None_CFL1.0_Off": "#4292C6",
     "None_Res5": "#969696",
     "None_Res7": "#525252",
+    "None_Lim0.02": "#E6550D",
+    "None_Lim0.005": "#A63603",
     "Bimpl1e19": "#EF3B2C",
     "Bimpl1e19_CFL0.25": "#FB6A4A",
     "Bimpl1e19_Res7": "#FC9272",
@@ -230,14 +232,18 @@ def damp_key(run):
     """Damping kind+value token from a UID (None, Bimpl1e21, ...).
 
     Extended with _CFL<value> for timestep variants, _Off / _Dens for
-    feedback controls, and _Res<level> for off-default resolutions, so
-    every benchmark run maps to a unique color.
+    feedback controls, _Res<level> for off-default resolutions, and
+    _Lim<value> for rate-limited runs, so every benchmark run maps to
+    a unique color.
     """
     m = DAMP_RE.search(run)
     key = (m.group(1) + m.group(2)) if m else "None"
     mc = re.search(r"_CFL([\d.]+)", run)
     if mc:
         key += f"_CFL{mc.group(1)}"
+    ml = re.search(r"_Lim([\d.]+)", run)
+    if ml:
+        key += f"_Lim{ml.group(1)}"
     if "_DynpOff_" in run:
         key += "_Off"
     elif "_DynpDens_" in run:

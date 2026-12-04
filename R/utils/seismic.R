@@ -5,8 +5,8 @@ nominal_410_sink_km <- 422.6
 
 # Shared damping palette (same families as the structure panels). Per-value
 # shades keep the paired Bimpl/Rel values distinct. None-family variants
-# (CFL twins, no-feedback controls, off-default resolutions) get their own
-# shades so every run in a panel is unique. Mirrors python DAMP_COLORS
+# (CFL twins, no-feedback controls, off-default resolutions, rate limits)
+# get their own shades so every run in a panel is unique. Mirrors python DAMP_COLORS
 # in simulation/mesh/config.py hex-for-hex.
 damp_pal <- c(
   "None" = "#000000", "None_CFL1.0" = "#737373",
@@ -14,6 +14,7 @@ damp_pal <- c(
   "None_Off" = "#08306B", "None_Off_Res5" = "#6BAED6", "None_Off_Res7" = "#08519C",
   "None_CFL0.25_Off" = "#9ECAE1", "None_CFL1.0_Off" = "#4292C6",
   "None_Res5" = "#969696", "None_Res7" = "#525252",
+  "None_Lim0.02" = "#E6550D", "None_Lim0.005" = "#A63603",
   "Bimpl1e19" = "#EF3B2C", "Bimpl1e19_CFL0.25" = "#FB6A4A", "Bimpl1e19_Res7" = "#FC9272",
   "Bimpl1e18" = "#E41A1C", "Bimpl1e20" = "#A50F15",
   "Bexpl1e19" = "#74ADD1", "Bexpl1e20" = "#377EB8",
