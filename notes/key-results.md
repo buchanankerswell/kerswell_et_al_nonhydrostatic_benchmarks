@@ -20,7 +20,7 @@ Two new figures make the timescales and the trade-off visible. `timescales-sink.
 
 ## Fresh verification (2026-12-04, minimal-test `b5c9146cf`)
 
-Five Res6 runs, 21 outputs each, scoped postprocess. Largest $\hat{P}$ range / peak lateral p2p / peak short-wavelength / final mean ($\mathrm{MPa}$): S1 `DynpOn` 1889 / 1477 / 125.5 / -33.3; S2 `DynpOff` 393 / 159 / 0.39 / -36.2; S25 `DynpDens` 392 / 158 / 0.38 / -36.3; S7 `Rel3.156e11` 351 / 137 / 0.28 / -36.1; S3 `Bimpl1e19` 1908 / 1522 / 131.3 / -31.6. All five settle to $P = 13\,757.1\;\mathrm{MPa}$ at probe 0 at $5.0\;\mathrm{Ma}$. Findings: S25 reproduces S2 (kinetic term necessary); S7 closes the relaxed-mean offset to $0.1\;\mathrm{MPa}$ and damps below S2; S3 exceeds S1 on every metric (bulk viscosity rejected as damping); `Bexpl` still has no run cover.
+Five Res6 runs, 21 outputs each, scoped postprocess. Largest $\hat{P}$ range / peak lateral p2p / peak short-wavelength / final mean ($\mathrm{MPa}$): S1 `DynpOn` 1889 / 1477 / 125.5 / -33.3; S2 `DynpOff` 393 / 159 / 0.39 / -36.2; S25 `DynpDens` 392 / 158 / 0.38 / -36.3; S7 `Rel3.156e11` 351 / 137 / 0.28 / -36.1; S3 `Bimpl1e19` 1908 / 1522 / 131.3 / -31.6; S5 `Bexpl1e19` (fixed `rhs_div_u` form) 1587 / 1212 / 111.3 / -34.3. All settle to $P = 13\,757.1\;\mathrm{MPa}$ at probe 0 at $5.0\;\mathrm{Ma}$. Findings: S25 reproduces S2 (kinetic term necessary); S7 closes the relaxed-mean offset to $0.1\;\mathrm{MPa}$ and damps below S2; S3 exceeds S1 on every metric (bulk viscosity rejected as damping); S5 mildly mitigates S1 but stays $\sim 280\times$ reference (no damping).
 
 ## What is still missing
 

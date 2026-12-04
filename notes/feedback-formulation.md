@@ -179,6 +179,8 @@ The benchmark measurements confirm this scaling (`simulation/results/relaxed-mea
 | `DynpOn_DampBexpl1e19` (`S5`) | $10^{19}$ (explicit) | $210.6$ | $2346.3$ |
 | `DynpOn_DampBexpl1e20` (`S16`) | $10^{20}$ (explicit) | crashes at step 1 | $2052.2$ (step 1) |
 
+All rows above are pre-fix Barkla2 outputs (`rhs_p` continuity source): do not quote them as current behaviour. The fixed `rhs_div_u` momentum form was rerun on minimal-test `b5c9146cf` (2026-12-04): S5 completes all 21 outputs with range $1586.9\;\mathrm{MPa}$ and short-wave $111.3\;\mathrm{MPa}$ — a modest mitigation versus fresh S1 ($1888.9$ / $125.5$) but still $\sim 280\times$ the no-feedback reference ($0.39$), i.e. no damping. S16 has no fixed-form rerun yet.
+
 No bulk-viscosity run reduces the oscillation relative to the undamped baseline (`notes/key-results.md:9`).
 
 ## What the two-phase melt models do
@@ -334,13 +336,15 @@ Five Res6 sink runs with the fixed stack (repointed `aspect` symlink, rebuilt pl
 | `DynpDens_DampNone` (S25) | $392.2$ | $158.3$ | $0.38$ | $-36.3$ |
 | `DynpOn_DampRel3.156e11` (S7) | $351.4$ | $136.9$ | $0.28$ | $-36.1$ |
 | `DynpOn_DampBimpl1e19` (S3) | $1908.2$ | $1521.6$ | $131.3$ | $-31.6$ |
+| `DynpOn_DampBexpl1e19` (S5) | $1586.9$ | $1211.8$ | $111.3$ | $-34.3$ |
 
 Measured timesteps in S1 (`statistics`): first steps $\sim 6.5\text{--}8.0\;\mathrm{kyr}$, mean $\sim 9.2\;\mathrm{kyr}$, cap $25\;\mathrm{kyr}$ — confirming the $a = M\bar{\beta}/\Delta t \approx 0.025\text{--}0.036$ estimate used above. All five runs converge to the identical settled Stokes pressure $P = 13\,757.100\;\mathrm{MPa}$ at probe 0 ($(500\;\mathrm{km}, 635.8\;\mathrm{km})$, $t = 5.0\;\mathrm{Ma}$): the loop is a transient discrete artifact, not a steady-state shift.
 
 1. **Kinetic feedback isolated (S25).** `DynpDens` ($a > 0$, $b = 0$) reproduces the no-feedback reference S2 to within $0.5\;\mathrm{MPa}$ ($-0.001$ relative error) while `DynpOn` ($a > 0$, $b > 0$) oscillates at $1477\;\mathrm{MPa}$. The equation-of-state compressibility lag alone is stable; the Gibbs term $b = M\gamma\kappa$ is the necessary driver.
 2. **Relaxed-pressure offset closed (S7).** With the startup adiabat guard and zero-initialized `relaxed_pressure`, the `Rel` final mean ($-36.1\;\mathrm{MPa}$) agrees with S2 ($-36.2\;\mathrm{MPa}$) to $0.1\;\mathrm{MPa}$ — the pre-fix $-100.7\;\mathrm{MPa}$ gap is gone. The $t = 0$ means still differ ($116.4$ versus $93.8\;\mathrm{MPa}$) because `Rel` reads the zero-initialized field at step 0 while the others read instantaneous $P_\mathrm{mech} - P_\mathrm{ref}$; finals converge, so this is definitional, not a bias. `S7` short-wavelength amplitude ($0.28\;\mathrm{MPa}$) sits slightly *below* S2 ($0.39\;\mathrm{MPa}$).
 3. **Bulk viscosity rejected as damping (S3).** On the consistent build (preconditioner, Newton, $P_\mathrm{mech}$ all active), `Bimpl1e19` still exceeds S1 on every metric (range $1908$ versus $1889\;\mathrm{MPa}$, p2p $1522$ versus $1477\;\mathrm{MPa}$, short-wave $131$ versus $126\;\mathrm{MPa}$). The $M = \frac{4}{3}\eta + \zeta$ gain scaling holds; it is not a solver artifact.
-4. **No `Bexpl` cover.** The `rhs_div_u` momentum fix has no run in this set (the pre-fix `rhs_p` step-1 crash cited above is stale and must not be quoted as current behaviour). Rerunning `Bexpl1e19` (S5) is the next required test.
+4. **Bulk viscosity rejected as damping (S3, S5).** On the consistent build (preconditioner, Newton, $P_\mathrm{mech}$ all active), `Bimpl1e19` still exceeds S1 on every metric (range $1908$ versus $1889\;\mathrm{MPa}$, p2p $1522$ versus $1477\;\mathrm{MPa}$, short-wave $131$ versus $126\;\mathrm{MPa}$). The fixed explicit form (S5, `rhs_div_u` momentum assembly) completes all 21 outputs and mildly mitigates S1 (range $1587$, p2p $1212$, short-wave $111\;\mathrm{MPa}$) — the lagged explicit stress partially offsets the alternating mode without entering the matrix gains — but remains $\sim 280\times$ the reference: mitigation, not damping. The $M = \frac{4}{3}\eta + \zeta$ gain scaling holds for the implicit form; it is not a solver artifact.
+5. **No `Bexpl1e20` cover.** S16 (pre-fix step-1 crash under `rhs_p`) has no fixed-form rerun yet.
 
 ## Why relaxation and decoupling work
 
