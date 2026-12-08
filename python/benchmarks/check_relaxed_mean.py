@@ -10,7 +10,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patheffects as pe
 from matplotlib.lines import Line2D
 import numpy as np
 
@@ -146,26 +145,12 @@ def main():
     fig, ax = plt.subplots(figsize=(BENCH_WIDE_W, 4.4))
     for r in plotted:
         x, y = r["peak_short_wavelength_MPa"], r["mean_final_MPa"]
-        ax.plot(x, y, "o", color=bench_color(r["model_id"]), ms=7, zorder=3)
-    ordered = sorted(plotted, key=lambda r: r["mean_final_MPa"], reverse=True)
-    for k, r in enumerate(ordered):
-        x, y = r["peak_short_wavelength_MPa"], r["mean_final_MPa"]
-        frac = 0.88 - 0.76 * k / max(len(ordered) - 1, 1)
-        txt = ax.annotate(
-            bench_plain_label(r["model_id"]),
-            (x, y),
-            xytext=(0.97, frac),
-            textcoords="axes fraction",
-            fontsize="small",
-            va="center",
-            ha="right",
-            arrowprops=dict(arrowstyle="-", lw=0.8, color="0.4", shrinkB=4),
-        )
-        txt.set_path_effects([pe.withStroke(linewidth=2.5, foreground="white")])
+        ax.plot(x, y, "o", color=bench_color(r["model_id"]), ms=7, zorder=3, label=bench_plain_label(r["model_id"]))
     ax.axhline(mean_reference, ls="--", lw=1.0, color="#08306B")
     ax.axvline(peak_reference, ls="--", lw=1.0, color="#08306B")
     ax.axhline(mean_baseline, ls=":", lw=1.0, color="#000000")
-    handles = [
+    handles, labels = ax.get_legend_handles_labels()
+    handles += [
         Line2D([0], [0], ls="--", color="#08306B", label=f"No-feedback mean ({mean_reference:.0f} MPa)"),
         Line2D([0], [0], ls=":", color="#000000", label=f"Undamped mean ({mean_baseline:.0f} MPa)"),
     ]
