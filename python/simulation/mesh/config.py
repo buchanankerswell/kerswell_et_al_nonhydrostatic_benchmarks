@@ -259,6 +259,60 @@ def bench_color(run):
     return DAMP_COLORS.get(damp_key(run), "#333333")
 
 
+def _fmt_sci(value):
+    """Compact power-of-ten rendering: 1e19, 1.4e20."""
+    mantissa, _, exp = f"{float(value):.2e}".partition("e")
+    mantissa = mantissa.rstrip("0").rstrip(".")
+    return f"{mantissa}e{int(exp)}"
+
+
+def _fmt_years(seconds):
+    """Relaxation-time rendering: 10 yr, 10 kyr."""
+    years = float(seconds) / 3.156e7
+    return f"{years / 1000:g} kyr" if years >= 1000 else f"{years:g} yr"
+
+
+def bench_plain_label(run):
+    """Plain-language legend label for benchmark plots: physics, not UID tokens."""
+    dynp_off = "_DynpOff_" in run
+    dynp_dens = "_DynpDens_" in run
+    m = DAMP_RE.search(run)
+    kind, val = (m.group(1), m.group(2)) if m else ("None", "")
+    ml = re.search(r"_Lim([\d.]+)", run)
+    mi = re.search(r"_Iter(\d+)", run)
+    mr = re.search(r"_Res(\d+)", run)
+    mc = re.search(r"_CFL([\d.]+)", run)
+    damp = ""
+    if ml:
+        damp = f"limited ΔX≤{ml.group(1)}"
+    elif kind == "Rel":
+        damp = f"relaxed {_fmt_years(val)}"
+    elif kind == "Bimpl":
+        damp = f"implicit bulk {_fmt_sci(val)} Pa s"
+    elif kind == "Bexpl":
+        damp = f"explicit bulk {_fmt_sci(val)} Pa s"
+    elif kind == "Cap":
+        damp = f"capped ±{float(val) / 1e6:g} MPa"
+    elif kind != "None":
+        damp = kind + val
+    if dynp_off:
+        base = "No feedback" + (f", {damp}" if damp else "")
+    elif dynp_dens:
+        base = "Density feedback only" + (f", {damp}" if damp else "")
+    elif damp:
+        base = f"Full feedback, {damp}"
+    else:
+        base = "Full feedback (undamped)"
+    extras = []
+    if mi:
+        extras.append(f"iterated ×{mi.group(1)}")
+    if mr and mr.group(1) != "6":
+        extras.append(f"Res{mr.group(1)}")
+    if mc:
+        extras.append(f"CFL{mc.group(1)}")
+    return ", ".join([base] + extras) if extras else base
+
+
 def bench_label(run):
     """Standard legend label for a run: damping + res + CFL/feedback tags."""
     key = damp_key(run)

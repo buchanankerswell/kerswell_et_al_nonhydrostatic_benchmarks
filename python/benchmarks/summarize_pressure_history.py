@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from common import load_stats_series, load_vtu_series, parse_uid_columns
-from simulation.mesh.config import BENCH_WIDE_W, UID_DAMP_RE, apply_bench_style, bench_color, bench_label
+from simulation.mesh.config import BENCH_WIDE_W, UID_DAMP_RE, apply_bench_style, bench_color, bench_plain_label
 from utils.artifacts import add_force_argument, outputs_exist
 from utils.logging import log_artifact, log_warn
 
@@ -99,12 +99,12 @@ def plot_suite(runs, out_path, control, reference=None, dpi=100):
             kw = dict(lw=1.5, ls="--", color="grey")
         else:
             kw = dict(lw=1.2, alpha=0.85, color=bench_color(run))
-        ax.plot(s["t"], s["pmax"] - s["pmin"], label=bench_label(run), **kw)
+        ax.plot(s["t"], s["pmax"] - s["pmin"], label=bench_plain_label(run), **kw)
     ax.set_ylabel("$\\hat{P}$ Range (MPa)")
     ax.set_xlabel("Time (Ma)")
-    fig.subplots_adjust(right=0.72)
-    fig.legend(loc="center left", bbox_to_anchor=(0.73, 0.5), frameon=True, facecolor="white", framealpha=0.9)
-    fig.tight_layout(rect=(0, 0, 0.72, 1))
+    fig.subplots_adjust(right=0.60)
+    fig.legend(loc="center left", bbox_to_anchor=(0.61, 0.5), frameon=True, facecolor="white", framealpha=0.9)
+    fig.tight_layout(rect=(0, 0, 0.60, 1))
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=dpi)
     plt.close(fig)

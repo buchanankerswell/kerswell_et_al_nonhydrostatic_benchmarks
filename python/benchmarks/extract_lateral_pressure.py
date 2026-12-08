@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from benchmarks.plot_depth_window import read_step
-from simulation.mesh.config import BENCH_WIDE_W, apply_bench_style, bench_color, bench_label
+from simulation.mesh.config import BENCH_WIDE_W, apply_bench_style, bench_color, bench_plain_label
 from simulation.params.transitions import load_depth_datum, model_to_true_km
 from utils.artifacts import add_force_argument, outputs_exist
 from utils.logging import log_artifact, log_warn
@@ -142,8 +142,8 @@ def main():
 
     def line_kw(model):
         if model == ctrl:
-            return dict(lw=2.4, color=bench_color(model), label=bench_label(model), alpha=1.0)
-        return dict(lw=1.3, color=bench_color(model), label=bench_label(model), alpha=0.85)
+            return dict(lw=2.4, color=bench_color(model), label=bench_plain_label(model), alpha=1.0, zorder=5)
+        return dict(lw=1.6, color=bench_color(model), label=bench_plain_label(model), alpha=0.9, zorder=3)
 
     fig, ax = plt.subplots(3, 1, figsize=(5.0, 8.0), sharex=True)
     for model in args.models:
@@ -160,8 +160,8 @@ def main():
     ax[2].set_ylabel("Short-wavelength oscillation (MPa)", labelpad=8)
     ax[2].set_xlabel("Output Step")
     handles, labels = ax[0].get_legend_handles_labels()
-    fig.subplots_adjust(left=0.13, right=0.68, top=0.95, bottom=0.07, hspace=0.2)
-    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.69, 0.5), frameon=True, facecolor="white", framealpha=0.9)
+    fig.subplots_adjust(left=0.17, right=0.62, top=0.95, bottom=0.07, hspace=0.2)
+    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.63, 0.5), frameon=True, facecolor="white", framealpha=0.9)
     summary_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(summary_fig, dpi=args.dpi)
     plt.close(fig)
@@ -179,8 +179,8 @@ def main():
     ax.set_ylabel("Pressure (MPa)")
     ax.set_title(f"Lateral Profiles, {t_ma:.2f} Ma, {true_km:.0f} km depth")
     handles, labels = ax.get_legend_handles_labels()
-    fig.subplots_adjust(right=0.74, left=0.09, top=0.88, bottom=0.14)
-    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.76, 0.5), frameon=True, facecolor="white", framealpha=0.9)
+    fig.subplots_adjust(right=0.66, left=0.09, top=0.88, bottom=0.14)
+    fig.legend(handles, labels, loc="center left", bbox_to_anchor=(0.67, 0.5), frameon=True, facecolor="white", framealpha=0.9)
     profile_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(profile_fig, dpi=args.dpi)
     plt.close(fig)

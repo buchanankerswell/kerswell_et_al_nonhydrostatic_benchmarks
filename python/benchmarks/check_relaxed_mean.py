@@ -10,11 +10,12 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.patheffects as pe
 from matplotlib.lines import Line2D
 import numpy as np
 
 from benchmarks.common import parse_uid_columns
-from simulation.mesh.config import BENCH_WIDE_W, apply_bench_style, bench_color
+from simulation.mesh.config import BENCH_WIDE_W, apply_bench_style, bench_color, bench_plain_label
 from utils.artifacts import add_force_argument, outputs_exist
 from utils.logging import log_artifact, log_warn
 
@@ -65,20 +66,6 @@ def summarise(rows):
             "n_steps": len(samples),
         }
     return out
-
-
-def run_label(model):
-    u = parse_uid_columns(model)
-    parts = [u["damp"] or "None"]
-    if u["dynp"] == 0:
-        parts.append("no feedback")
-    elif u["dynp"] == 2:
-        parts.append("density only")
-    if u["res"] != 6:
-        parts.append(f"R{u['res']}")
-    if u["cfl"]:
-        parts.append(f"C{u['cfl']}")
-    return " ".join(parts)
 
 
 def main():
@@ -159,10 +146,15 @@ def main():
     fig, ax = plt.subplots(figsize=(BENCH_WIDE_W, 4.4))
     for r in plotted:
         x, y = r["peak_short_wavelength_MPa"], r["mean_final_MPa"]
-        ax.plot(x, y, "o", color=bench_color(r["model_id"]), ms=7)
-        u = parse_uid_columns(r["model_id"])
-        if u["res"] == 6 and not u["cfl"]:
-            ax.annotate(run_label(r["model_id"]), (x, y), textcoords="offset points", xytext=(5, 4), fontsize="small")
+        ax.plot(x, y, "o", color=bench_color(r["model_id"]), ms=7, zorder=3)
+    ordered = sorted(plotted, key=lambda r: r["mean_final_MPa"], reverse=True)
+    for k, r in enumerate(ordered):
+        x, y = r["peak_short_wavelength_MPa"], r["mean_final_MPa"]
+        frac = 0.88 - 0.76 * k / max(len(ordered) - 1, 1)
+        txt = ax.annotate(bench_plain_label(r["model_id"]), (x, y), xytext=(0.97, frac), textcoords="axes fraction",
+                          fontsize="small", va="center", ha="right",
+                          arrowprops=dict(arrowstyle="-", lw=0.8, color="0.4", shrinkB=4))
+        txt.set_path_effects([pe.withStroke(linewidth=2.5, foreground="white")])
     ax.axhline(mean_reference, ls="--", lw=1.0, color="#08306B")
     ax.axvline(peak_reference, ls="--", lw=1.0, color="#08306B")
     ax.axhline(mean_baseline, ls=":", lw=1.0, color="#000000")
@@ -170,11 +162,11 @@ def main():
         Line2D([0], [0], ls="--", color="#08306B", label=f"No-feedback mean ({mean_reference:.0f} MPa)"),
         Line2D([0], [0], ls=":", color="#000000", label=f"Undamped mean ({mean_baseline:.0f} MPa)"),
     ]
-    ax.legend(handles=handles, loc="lower right", frameon=True, facecolor="white", framealpha=0.9)
+    fig.legend(handles=handles, loc="center left", bbox_to_anchor=(0.67, 0.5), frameon=True, facecolor="white", framealpha=0.9)
     ax.set_xlabel("Largest short-wavelength oscillation (MPa)")
     ax.set_ylabel("Mean dynamic pressure, last three outputs (MPa)")
     ax.set_title("Pressure oscillation and mean dynamic pressure")
-    fig.subplots_adjust(left=0.16, right=0.97, top=0.9, bottom=0.13)
+    fig.subplots_adjust(left=0.16, right=0.66, top=0.9, bottom=0.13)
 
     out_fig.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_fig, dpi=args.dpi)
