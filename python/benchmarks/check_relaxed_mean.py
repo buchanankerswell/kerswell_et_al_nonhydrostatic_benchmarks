@@ -151,9 +151,16 @@ def main():
     for k, r in enumerate(ordered):
         x, y = r["peak_short_wavelength_MPa"], r["mean_final_MPa"]
         frac = 0.88 - 0.76 * k / max(len(ordered) - 1, 1)
-        txt = ax.annotate(bench_plain_label(r["model_id"]), (x, y), xytext=(0.97, frac), textcoords="axes fraction",
-                          fontsize="small", va="center", ha="right",
-                          arrowprops=dict(arrowstyle="-", lw=0.8, color="0.4", shrinkB=4))
+        txt = ax.annotate(
+            bench_plain_label(r["model_id"]),
+            (x, y),
+            xytext=(0.97, frac),
+            textcoords="axes fraction",
+            fontsize="small",
+            va="center",
+            ha="right",
+            arrowprops=dict(arrowstyle="-", lw=0.8, color="0.4", shrinkB=4),
+        )
         txt.set_path_effects([pe.withStroke(linewidth=2.5, foreground="white")])
     ax.axhline(mean_reference, ls="--", lw=1.0, color="#08306B")
     ax.axvline(peak_reference, ls="--", lw=1.0, color="#08306B")
