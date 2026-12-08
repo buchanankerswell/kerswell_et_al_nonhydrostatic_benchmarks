@@ -14,5 +14,6 @@ Old handoff files under `research/nonhydrostatic_benchmarks/` live only in git h
 - [Session 2026-12-01](session-2026-12-01.md) — stack-free aspect rebuild, trial-silent/accepted-strict tolerance design, BPL limiter template, sink S15/S5 runs, and strict tmp box reruns.
 - [Session 2026-12-02](session-2026-12-02.md) — raw-rates revert, pilot validation, PR-stack rework plan, time_scale removal with SW Z values.
 - [Session 2026-12-04](session-2026-12-04.md) — minimal-test 5-run verification (S1/S2/S25/S7/S3), validate-only plugin sync, solutions ranked.
+- [Session 2026-12-08](session-2026-12-08.md) — limiter dose-response (S42 cures, S43 biases), S40/S41 + iterated S44–S49 launched, benchmark figure cleanup.
 
 `AGENTS.md` at the repo root covers the layout and commands. `render-notes.sh` renders every note to `figs/*.html` with pandoc; pass `--force` to overwrite and `OUT_DIR` to change the destination.
